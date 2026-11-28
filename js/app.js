@@ -1,7 +1,7 @@
-import { CATEGORIES, parseReceipt } from "./parser.js";
-import { store } from "./store.js";
-import { preprocess, recognize, warmup } from "./ocr.js";
-import { ic, hydrateIcons } from "./icons.js";
+import { CATEGORIES, parseReceipt } from "./parser.js?v=6";
+import { store } from "./store.js?v=6";
+import { preprocess, recognize, warmup } from "./ocr.js?v=6";
+import { ic, hydrateIcons } from "./icons.js?v=6";
 
 hydrateIcons();
 
@@ -345,4 +345,7 @@ function loadDemo() {
 render();
 if ("serviceWorker" in navigator && location.protocol === "https:") {
   navigator.serviceWorker.register("sw.js").catch(() => {});
+  // yeni sürüm devraldığında sayfayı bir kez tazele (eski dosyalar karışmasın)
+  let reloaded = false;
+  navigator.serviceWorker.addEventListener("controllerchange", () => { if (!reloaded) { reloaded = true; location.reload(); } });
 }
