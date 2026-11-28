@@ -1,11 +1,14 @@
 import { CATEGORIES, parseReceipt } from "./parser.js";
 import { store } from "./store.js";
 import { preprocess, recognize, warmup } from "./ocr.js";
+import { ic, hydrateIcons } from "./icons.js";
+
+hydrateIcons();
 
 const AYLAR = ["Ocak","Şubat","Mart","Nisan","Mayıs","Haziran","Temmuz","Ağustos","Eylül","Ekim","Kasım","Aralık"];
 const GUNLER = ["Pazar","Pazartesi","Salı","Çarşamba","Perşembe","Cuma","Cumartesi"];
 const $ = s => document.querySelector(s);
-const tl = n => "₺" + Number(n || 0).toLocaleString("tr-TR", { minimumFractionDigits: 0, maximumFractionDigits: 2 });
+const tl = n => { const v = Number(n || 0); const d = Number.isInteger(Math.round(v * 100) / 100) ? 0 : 2; return "₺" + v.toLocaleString("tr-TR", { minimumFractionDigits: d, maximumFractionDigits: 2 }); };
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`; };
 const cat = k => CATEGORIES[k] || CATEGORIES.diger;
@@ -33,19 +36,19 @@ function render() {
   $("#gider").textContent = tl(gider);
   const k = $("#kalan");
   k.textContent = tl(gelir - gider);
-  k.style.color = gelir - gider < 0 ? "var(--red)" : "";
+  k.classList.toggle("eksi", gelir - gider < 0);
   const pY = M === 0 ? Y - 1 : Y, pM = M === 0 ? 11 : M - 1;
   const prev = sums(store.month(pY, pM)).gider;
   $("#comp").innerHTML = prev && gider
-    ? `${AYLAR[pM]} ayına göre gider <b class="${gider > prev ? "out" : "in"}">${gider > prev ? "▲" : "▼"} %${Math.abs(Math.round((gider - prev) / prev * 100))}</b>`
+    ? `${AYLAR[pM]} ayına göre gider <b>${gider > prev ? "▲" : "▼"} %${Math.abs(Math.round((gider - prev) / prev * 100))}</b>`
     : "";
 
   // bütçe uyarıları
   const alerts = [];
   for (const [kk, lim] of Object.entries(store.budgets)) {
     const v = byCat[kk] || 0, r = v / lim;
-    if (r >= 1) alerts.push(`<div class="alert over"><span>🚨</span><div><b>${cat(kk).ad}</b> bütçesini aştın: ${tl(v)} / ${tl(lim)}</div></div>`);
-    else if (r >= 0.8) alerts.push(`<div class="alert warn"><span>⚠️</span><div><b>${cat(kk).ad}</b> bütçesinin %${Math.round(r*100)}'i bitti, ${tl(lim - v)} kaldı</div></div>`);
+    if (r >= 1) alerts.push(`<div class="alert over">${ic("uyari")}<div><b>${cat(kk).ad}</b> bütçesini aştın: ${tl(v)} / ${tl(lim)}</div></div>`);
+    else if (r >= 0.8) alerts.push(`<div class="alert warn">${ic("bilgi")}<div><b>${cat(kk).ad}</b> bütçesinin %${Math.round(r*100)}'i bitti, ${tl(lim - v)} kaldı</div></div>`);
   }
   $("#alerts").innerHTML = alerts.join("");
 
@@ -55,7 +58,7 @@ function render() {
   $("#catTotal").textContent = entries.length ? `${entries.length} kategori` : "";
   const C = 2 * Math.PI * 48;
   let off = 0;
-  $("#donut").innerHTML = `<circle cx="60" cy="60" r="48" fill="none" stroke="var(--card2)" stroke-width="14"/>` +
+  $("#donut").innerHTML = `<circle cx="60" cy="60" r="48" fill="none" stroke="rgba(20,60,38,.07)" stroke-width="14"/>` +
     entries.map(([kk, v]) => {
       const len = gider ? v / gider * C : 0;
       const gap = entries.length > 1 ? Math.min(2, len) : 0;
@@ -65,16 +68,16 @@ function render() {
   $("#cats").innerHTML = entries.length ? entries.map(([kk, v]) => {
     const c = cat(kk), lim = store.budgets[kk];
     const w = lim ? Math.min(100, v / lim * 100) : v / entries[0][1] * 100;
-    const color = lim && v > lim ? "var(--red)" : c.renk;
-    return `<div class="cat"><div class="top2"><span>${c.ic} ${c.ad}</span><span><b>${tl(v)}</b> <small>${lim ? "/ " + tl(lim) : "%" + Math.round(v / gider * 100)}</small></span></div>
+    const color = lim && v > lim ? "var(--kirmizi)" : c.renk;
+    return `<div class="cat"><div class="top2"><span><span class="dot" style="background:${c.renk}1f">${c.ic}</span>${c.ad}</span><span><b class="num">${tl(v)}</b> <small>${lim ? "/ " + tl(lim) : "%" + Math.round(v / gider * 100)}</small></span></div>
       <div class="bar"><i style="width:${w}%;background:${color}"></i></div></div>`;
-  }).join("") : `<div class="empty">Bu ay henüz harcama yok.<br>Aşağıdaki 📷 ile ilk fişini tarat.</div>`;
+  }).join("") : `<div class="bos"><div class="bos-ik">${ic("fis")}</div><b>Bu ay henüz harcama yok</b>Alttaki kamera butonuyla ilk fişini tarat.</div>`;
   $(".donut-wrap").hidden = !entries.length;
 
   // son hareketler
   $("#recent").innerHTML = list.length ? list.slice(0, 5).map(txRow).join("")
-    : store.all.length ? `<div class="empty">Bu ayda kayıt yok</div>`
-    : `<div class="empty">Henüz hiç kayıt yok.<br><button class="btn sec" id="demoData" style="margin-top:12px">🧪 Örnek verilerle dene</button></div>`;
+    : store.all.length ? `<div class="bos">Bu ayda kayıt yok</div>`
+    : `<div class="bos"><b>Henüz hiç kayıt yok</b>İstersen önce örnek kayıtlarla dene — hepsini sonra silebilirsin.<br><button class="btn ikincil kucuk" id="demoData">${ic("yildiz")}Örnek kayıtlarla dene</button></div>`;
   const dd = $("#demoData"); if (dd) dd.onclick = loadDemo;
 
   // hareketler sayfası
@@ -84,24 +87,24 @@ function render() {
 
 function txRow(t) {
   const isG = t.tip === "gelir", c = cat(t.kat), d = new Date(t.tarih + "T12:00");
-  const ic = t.thumb
+  const icEl = t.thumb
     ? `<div class="ic" style="background-image:url(${t.thumb})"></div>`
-    : `<div class="ic" style="background:${isG ? "rgba(124,242,156,.12)" : c.renk + "22"}">${isG ? "💰" : c.ic}</div>`;
-  return `<div class="tx" data-id="${t.id}">${ic}
+    : `<div class="ic" style="background:${isG ? "var(--yesil-acik)" : c.renk + "1f"};color:var(--yesil)">${isG ? ic("cuzdan") : c.ic}</div>`;
+  return `<div class="tx" data-id="${t.id}">${icEl}
     <div class="mid"><b>${esc(t.baslik)}</b><small>${d.getDate()} ${AYLAR[d.getMonth()]} · ${isG ? "Gelir" : c.ad}${t.fis ? '<span class="badge">FİŞ</span>' : ""}</small></div>
-    <div class="amt ${isG ? "in" : ""}">${isG ? "+" : "−"}${tl(t.tutar)}</div></div>`;
+    <div class="amt num ${isG ? "in" : ""}">${isG ? "+" : "−"}${tl(t.tutar)}</div></div>`;
 }
 
 function renderList(list) {
   const kats = ["hepsi", "gelir", ...Object.keys(CATEGORIES).filter(k => list.some(t => t.kat === k))];
   $("#filter").innerHTML = kats.map(k => {
-    const label = k === "hepsi" ? "Hepsi" : k === "gelir" ? "💰 Gelir" : `${cat(k).ic} ${cat(k).ad}`;
+    const label = k === "hepsi" ? "Hepsi" : k === "gelir" ? "Gelir" : `${cat(k).ic} ${cat(k).ad}`;
     return `<button class="chip ${filterCat === k ? "on" : ""}" data-f="${k}">${label}</button>`;
   }).join("");
   const q = query.toLocaleLowerCase("tr-TR");
   const f = list.filter(t => (filterCat === "hepsi" || t.kat === filterCat) &&
     (!q || t.baslik.toLocaleLowerCase("tr-TR").includes(q) || cat(t.kat).ad.toLocaleLowerCase("tr-TR").includes(q)));
-  if (!f.length) { $("#txs").innerHTML = `<div class="empty">Kayıt bulunamadı</div>`; return; }
+  if (!f.length) { $("#txs").innerHTML = `<div class="bos">Kayıt bulunamadı</div>`; return; }
   let html = "", last = "";
   for (const t of f) {
     if (t.tarih !== last) {
@@ -117,7 +120,7 @@ function renderList(list) {
 
 function renderBudgets(byCat) {
   $("#budgets").innerHTML = Object.entries(CATEGORIES).map(([k, c]) => `
-    <div class="bud"><div class="l">${c.ic} ${c.ad}<small>Bu ay: ${tl(byCat[k] || 0)}</small></div>
+    <div class="bud"><div class="l"><span class="dot" style="background:${c.renk}1f">${c.ic}</span><div>${c.ad}<small>Bu ay: ${tl(byCat[k] || 0)}</small></div></div>
     <input type="number" inputmode="numeric" min="0" step="100" placeholder="Limit yok" data-b="${k}" value="${store.budgets[k] || ""}"></div>`).join("");
 }
 
@@ -142,6 +145,7 @@ $("#budgets").addEventListener("change", e => {
 });
 
 // ---------- SHEET / TOAST ----------
+const head = (icon, title, sub, red) => `<div class="sheet-bas"><div class="sheet-logo ${red ? "kirmizi" : ""}">${ic(icon)}</div><div><h2>${title}</h2>${sub ? `<p class="sub">${sub}</p>` : ""}</div></div>`;
 const bg = $("#sheetBg"), sheet = $("#sheet");
 function openSheet(html) { sheet.innerHTML = html; bg.classList.add("show"); sheet.scrollTop = 0; }
 function closeSheet() { bg.classList.remove("show"); }
@@ -157,19 +161,19 @@ function toast(msg, action) {
 }
 
 function confirmSheet(title, text, okLabel, fn) {
-  openSheet(`<h2>${title}</h2><p class="sub">${text}</p>
-    <div class="actions"><button class="btn sec" id="cN">Vazgeç</button><button class="btn primary" id="cY" style="background:var(--red);color:#fff">${okLabel}</button></div>`);
+  openSheet(`${head("cop", title, text, true)}
+    <div class="actions"><button class="btn ikincil" id="cN">Vazgeç</button><button class="btn tehlike-dolu" id="cY">${okLabel}</button></div>`);
   $("#cN").onclick = closeSheet;
   $("#cY").onclick = () => { closeSheet(); fn(); };
 }
 
 // ---------- FORM ----------
-function formSheet(o, { title, sub, editId } = {}) {
+function formSheet(o, { title, sub, editId, icon } = {}) {
   let tip = o.tip || "gider", kat = o.kat && o.kat !== "gelir" ? o.kat : (o.kategori || "market");
   const conf = o.guven != null
-    ? (o.guven >= 3 ? `<span class="conf ok">✓ Fiş okundu</span>` : `<span class="conf mid">⚠ Bazı alanları kontrol et</span>`) : "";
+    ? (o.guven >= 3 ? `<span class="conf ok">${ic("tik")}Fiş okundu</span>` : `<span class="conf mid">${ic("uyari")}Bazı alanları kontrol et</span>`) : "";
   openSheet(`
-    <h2>${title}</h2>${sub ? `<p class="sub">${sub}</p>` : ""}
+    ${head(icon || (editId ? "kalem" : o.fis ? "fis" : "arti"), title, sub)}
     ${conf}
     ${o.thumb ? `<img class="preview" src="${o.thumb}" alt="">` : ""}
     <div class="seg"><button data-t="gider" class="${tip === "gider" ? "on" : ""}">Gider</button><button data-t="gelir" class="${tip === "gelir" ? "on" : ""}">Gelir</button></div>
@@ -177,14 +181,14 @@ function formSheet(o, { title, sub, editId } = {}) {
     <div class="field"><label>Mağaza / Açıklama</label><input id="fB" class="${o.guven != null && !o.baslik ? "warn" : ""}" value="${esc(o.baslik || "")}" placeholder="örn. Migros" autocomplete="off"></div>
     <div class="field"><label>Tarih</label><input id="fD" type="date" value="${o.tarih || today()}"></div>
     <div id="catWrap" ${tip === "gelir" ? "hidden" : ""}>
-      <label style="font-size:12px;color:var(--muted);display:block;margin-bottom:8px">Kategori</label>
+      <span class="lbl">Kategori</span>
       <div class="chips">${Object.entries(CATEGORIES).map(([k, c]) => `<button class="chip ${k === kat ? "on" : ""}" data-k="${k}">${c.ic} ${c.ad}</button>`).join("")}</div>
     </div>
-    ${o.kalemler?.length ? `<details class="items"><summary>🧾 Fişteki ürünler (${o.kalemler.length}) ›</summary>${o.kalemler.map(i => `<div class="it"><span>${esc(i.ad)}</span><span>${tl(i.fiyat)}</span></div>`).join("")}</details>` : ""}
-    ${o.ham ? `<details class="items"><summary>🔍 Okunan ham metin ›</summary><div class="raw">${esc(o.ham)}</div></details>` : ""}
+    ${o.kalemler?.length ? `<details class="items"><summary>${ic("fis")}Fişteki ürünler (${o.kalemler.length})</summary>${o.kalemler.map(i => `<div class="it"><span>${esc(i.ad)}</span><span>${tl(i.fiyat)}</span></div>`).join("")}</details>` : ""}
+    ${o.ham ? `<details class="items"><summary>${ic("ara")}Okunan ham metin</summary><div class="raw">${esc(o.ham)}</div></details>` : ""}
     <div class="actions">
-      ${editId ? `<button class="btn sec danger" id="fX">Sil</button>` : `<button class="btn sec" id="fC">Vazgeç</button>`}
-      <button class="btn primary" id="fS">${editId ? "Güncelle" : "Kaydet"}</button>
+      ${editId ? `<button class="btn tehlike" id="fX">${ic("cop")}Sil</button>` : `<button class="btn ikincil" id="fC">Vazgeç</button>`}
+      <button class="btn ana" id="fS">${ic("tik")}${editId ? "Güncelle" : "Kaydet"}</button>
     </div>`);
   sheet.querySelectorAll(".seg button").forEach(b => b.onclick = () => {
     tip = b.dataset.t;
@@ -213,7 +217,7 @@ function formSheet(o, { title, sub, editId } = {}) {
     else store.add({ ...rec, fis: !!o.fis, thumb: o.thumb || null, kalemler: o.kalemler || [] });
     const d = new Date(rec.tarih + "T12:00"); Y = d.getFullYear(); M = d.getMonth();
     closeSheet(); render();
-    toast(editId ? "Güncellendi" : tip === "gelir" ? "Gelir eklendi 💰" : `${cat(kat).ic} ${tl(rec.tutar)} eklendi`);
+    toast(editId ? "Güncellendi" : tip === "gelir" ? `Gelir eklendi · ${tl(rec.tutar)}` : `${cat(kat).ic} ${tl(rec.tutar)} eklendi`);
   };
   if (!o.tutar) setTimeout(() => $("#fT")?.focus(), 300);
 }
@@ -226,11 +230,11 @@ $("#addBtn").onclick = () => formSheet({}, { title: "Elle ekle", sub: "Fişi olm
 
 // ---------- FİŞ TARAMA ----------
 $("#scanBtn").onclick = () => {
-  openSheet(`<h2>Fiş tara</h2><p class="sub">Fişin fotoğrafını çek; tutar, tarih, mağaza ve kategori otomatik dolsun.</p>
-    <div class="tips">💡 Fişi düz bir zemine koy<br>💡 Işık iyi olsun, gölge düşmesin<br>💡 Fişin tamamı kadrajda olsun</div>
+  openSheet(`${head("kamera", "Fiş tara", "Fotoğrafı çek; tutar, tarih, mağaza ve kategori kendiliğinden dolsun.")}
+    <ol class="steps"><li><span>1</span>Fişi düz bir zemine koy</li><li><span>2</span>Işık iyi olsun, gölge düşmesin</li><li><span>3</span>Fişin tamamı kadrajda olsun</li></ol>
     <div class="actions col">
-      <button class="btn primary" id="pCam">📷 Kamerayla çek</button>
-      <button class="btn sec" id="pGal">🖼️ Galeriden seç</button>
+      <button class="btn ana" id="pCam">${ic("kamera")}Kamerayla çek</button>
+      <button class="btn ikincil" id="pGal">${ic("resim")}Galeriden seç</button>
     </div>`);
   $("#pCam").onclick = () => $("#camera").click();
   $("#pGal").onclick = () => $("#gallery").click();
@@ -242,12 +246,12 @@ $("#scanBtn").onclick = () => {
 
 async function scanFile(file) {
   sheet.dataset.lock = "1";
-  openSheet(`<div class="scan"><div class="scanbox noimg" id="sbox"></div>
+  openSheet(`<div class="scan"><div class="scanbox noimg" id="sbox">${ic("fis")}</div>
     <h2 id="sTitle">Hazırlanıyor…</h2><div class="prog"><i id="sBar"></i></div>
     <p class="sub" id="sSub">İlk taramada OCR motoru yüklenir, sonraki taramalar daha hızlı.</p></div>`);
   try {
     const { canvas, thumb } = await preprocess(file);
-    const box = $("#sbox"); box.classList.remove("noimg"); box.style.backgroundImage = `url(${thumb})`;
+    const box = $("#sbox"); box.classList.remove("noimg"); box.innerHTML = ""; box.style.backgroundImage = `url(${thumb})`;
     const { text } = await recognize(canvas, (p, label) => {
       const bar = $("#sBar"), ti = $("#sTitle");
       if (bar) bar.style.width = Math.round(p * 100) + "%";
@@ -256,7 +260,7 @@ async function scanFile(file) {
     const r = parseReceipt(text);
     delete sheet.dataset.lock;
     formSheet({ fis: true, thumb, baslik: r.magaza, tutar: r.tutar, tarih: r.tarih, kategori: r.kategori, kalemler: r.kalemler, guven: r.guven, ham: text },
-      { title: r.guven >= 2 ? "Fiş okundu ✨" : "Fişi kontrol et", sub: r.guven >= 3 ? "Doğruysa kaydet abi." : "Okuyamadığım yerleri tamamla." });
+      { title: r.guven >= 2 ? "Fiş okundu" : "Fişi kontrol et", sub: r.guven >= 3 ? "Doğruysa kaydet abi." : "Okuyamadığım yerleri tamamla." });
   } catch (err) {
     console.error(err);
     delete sheet.dataset.lock;
@@ -277,7 +281,7 @@ $("#expJSON").onclick = () => download(`fisci-yedek-${today()}.json`, store.expo
 $("#impJSON").onclick = () => $("#impFile").click();
 $("#impFile").addEventListener("change", async e => {
   const f = e.target.files[0]; e.target.value = ""; if (!f) return;
-  try { store.importJSON(await f.text()); render(); toast("Yedek yüklendi ✅"); }
+  try { store.importJSON(await f.text()); render(); toast("Yedek yüklendi"); }
   catch (err) { toast(err.message); }
 });
 $("#reset").onclick = () => confirmSheet("Her şey silinsin mi?", "Tüm gelir, gider ve bütçe kayıtların bu cihazdan silinir. Geri alınamaz.", "Evet, sil", () => { store.reset(); render(); toast("Silindi"); });
@@ -295,7 +299,7 @@ function loadDemo() {
   ];
   demo.forEach(([m, d, tip, baslik, tutar, kat, fis]) => store.add({ tip, baslik, tutar, kat, tarih: `${m}-${d}`, fis: !!fis }));
   store.setBudget("market", 3000); store.setBudget("yemek", 1500);
-  render(); toast("Örnek veriler eklendi — istediğin zaman silebilirsin");
+  render(); toast("Örnek kayıtlar eklendi");
 }
 
 // ---------- BAŞLAT ----------

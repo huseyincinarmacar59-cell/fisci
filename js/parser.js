@@ -2,14 +2,14 @@
 // OCR'dan gelen ham metinden mağaza, tarih, toplam tutar, kategori ve ürünleri çıkarır.
 
 export const CATEGORIES = {
-  market:    { ad: "Market",    ic: "🛒", renk: "#7cf29c" },
-  yemek:     { ad: "Yemek",     ic: "🍔", renk: "#ffb547" },
-  kiyafet:   { ad: "Kıyafet",   ic: "👕", renk: "#b388ff" },
-  ulasim:    { ad: "Ulaşım",    ic: "⛽", renk: "#5ad4ff" },
-  fatura:    { ad: "Fatura",    ic: "💡", renk: "#ff8a80" },
-  teknoloji: { ad: "Teknoloji", ic: "🎮", renk: "#64ffda" },
-  saglik:    { ad: "Sağlık",    ic: "💊", renk: "#f48fb1" },
-  diger:     { ad: "Diğer",     ic: "📦", renk: "#9aa3b2" },
+  market:    { ad: "Market",    ic: "🛒", renk: "#2f8f55" },
+  yemek:     { ad: "Yemek",     ic: "🍔", renk: "#d98a1f" },
+  kiyafet:   { ad: "Kıyafet",   ic: "👕", renk: "#8a5cc7" },
+  ulasim:    { ad: "Ulaşım",    ic: "⛽", renk: "#2f7fb8" },
+  fatura:    { ad: "Fatura",    ic: "💡", renk: "#c8553d" },
+  teknoloji: { ad: "Teknoloji", ic: "🎮", renk: "#1f9c8f" },
+  saglik:    { ad: "Sağlık",    ic: "💊", renk: "#c74f86" },
+  diger:     { ad: "Diğer",     ic: "📦", renk: "#7d8a83" },
 };
 
 // Bilinen mağazalar → [görünen ad, kategori]

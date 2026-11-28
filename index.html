@@ -3,29 +3,29 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0f1115">
+<meta name="theme-color" content="#edf3ee">
 <meta name="description" content="Fişi tarat, harcamanı otomatik ekle. Aylık gelir-gider takibi.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Fişçi">
 <title>Fişçi — Fiş Tara, Harcamanı Takip Et</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <div class="wrap">
-  <header class="top">
-    <div class="logo">Fiş<span>çi</span></div>
+  <header class="ust">
+    <div class="marka">
+      <div class="marka-ikon"><i data-ic="fis"></i></div>
+      <div><div class="marka-ad">Fişçi</div><div class="marka-alt">Harcama takibi</div></div>
+    </div>
     <div class="month" role="group" aria-label="Ay seçimi">
-      <button id="prevM" aria-label="Önceki ay">‹</button>
+      <button id="prevM" aria-label="Önceki ay"><i data-ic="sol"></i></button>
       <b id="mLabel"></b>
-      <button id="nextM" aria-label="Sonraki ay">›</button>
+      <button id="nextM" aria-label="Sonraki ay"><i data-ic="sag"></i></button>
     </div>
   </header>
 
@@ -35,15 +35,15 @@
       <small>Bu ay kalan</small>
       <div class="big" id="kalan">₺0</div>
       <div class="row">
-        <div class="pill"><small>Gelir</small><b class="in" id="gelir">₺0</b></div>
-        <div class="pill"><small>Gider</small><b class="out" id="gider">₺0</b></div>
+        <div class="pill"><small><i data-ic="asagi"></i>Gelir</small><b id="gelir">₺0</b></div>
+        <div class="pill"><small><i data-ic="yukari"></i>Gider</small><b id="gider">₺0</b></div>
       </div>
       <div class="comp" id="comp"></div>
     </div>
 
     <div id="alerts"></div>
 
-    <div class="card">
+    <div class="kart">
       <h3>Kategoriler <small id="catTotal"></small></h3>
       <div class="donut-wrap">
         <svg id="donut" viewBox="0 0 120 120" aria-hidden="true"></svg>
@@ -52,8 +52,8 @@
       <div id="cats"></div>
     </div>
 
-    <div class="card">
-      <h3>Son hareketler <button class="link" data-go="hareket">Tümü ›</button></h3>
+    <div class="kart">
+      <h3>Son hareketler <button class="link" data-go="hareket">Tümü <i data-ic="sag"></i></button></h3>
       <div id="recent"></div>
     </div>
   </section>
@@ -61,42 +61,44 @@
   <!-- HAREKETLER -->
   <section class="view" id="v-hareket" hidden>
     <div class="search">
+      <i data-ic="ara"></i>
       <input id="q" type="search" placeholder="Ara: Migros, yemek…" autocomplete="off">
     </div>
     <div class="chips" id="filter"></div>
-    <div class="card"><div id="txs"></div></div>
+    <div class="kart"><div id="txs"></div></div>
   </section>
 
   <!-- BÜTÇE -->
   <section class="view" id="v-butce" hidden>
-    <div class="card">
-      <h3>Aylık bütçe limitleri <small>Limiti aşınca uyarır</small></h3>
+    <div class="kart">
+      <h3>Aylık bütçe limitleri <small>%80'de ve aşınca uyarır</small></h3>
       <div id="budgets"></div>
     </div>
-    <div class="card">
+    <div class="kart">
       <h3>Veriler</h3>
-      <p class="muted">Tüm kayıtlar sadece bu cihazda, tarayıcında tutulur. Ara ara yedek al abi.</p>
+      <p class="muted">Tüm kayıtlar sadece bu cihazda tutulur. Ara ara yedek al abi.</p>
       <div class="grid2">
-        <button class="btn sec" id="expCSV">📊 Excel (CSV)</button>
-        <button class="btn sec" id="expJSON">💾 Yedek al</button>
-        <button class="btn sec" id="impJSON">📂 Yedekten yükle</button>
-        <button class="btn sec danger" id="reset">🗑️ Hepsini sil</button>
+        <button class="btn ikincil kucuk" id="expCSV"><i data-ic="tablo"></i>Excel (CSV)</button>
+        <button class="btn ikincil kucuk" id="expJSON"><i data-ic="indir"></i>Yedek al</button>
+        <button class="btn ikincil kucuk" id="impJSON"><i data-ic="yukle"></i>Yedeği yükle</button>
+        <button class="btn tehlike kucuk" id="reset"><i data-ic="cop"></i>Hepsini sil</button>
       </div>
       <input type="file" id="impFile" accept="application/json,.json" hidden>
     </div>
-    <div class="card about">
-      <b>Fişçi</b> · fiş okuma tamamen telefonunda yapılır, fotoğraflar hiçbir yere gönderilmez.
+    <div class="kart about">
+      <i data-ic="kilit"></i>
+      <div><b>Gizlilik:</b> fiş okuma tamamen telefonunda yapılır, fotoğrafların hiçbir yere gönderilmez.</div>
     </div>
   </section>
 </div>
 
 <nav class="tabbar">
   <div class="tabbar-in">
-    <button class="tab on" data-go="ozet"><span>🏠</span>Özet</button>
-    <button class="tab" data-go="hareket"><span>📋</span>Hareketler</button>
-    <button class="scan-fab" id="scanBtn" aria-label="Fiş tara">📷</button>
-    <button class="tab" data-go="butce"><span>🎯</span>Bütçe</button>
-    <button class="tab" id="addBtn"><span>＋</span>Ekle</button>
+    <button class="tab on" data-go="ozet"><i data-ic="ev"></i>Özet</button>
+    <button class="tab" data-go="hareket"><i data-ic="liste"></i>Hareketler</button>
+    <button class="scan-fab" id="scanBtn" aria-label="Fiş tara"><i data-ic="kamera"></i></button>
+    <button class="tab" data-go="butce"><i data-ic="hedef"></i>Bütçe</button>
+    <button class="tab" id="addBtn"><i data-ic="arti"></i>Ekle</button>
   </div>
 </nav>
 
