@@ -89,7 +89,7 @@ function txRow(t) {
   const isG = t.tip === "gelir", c = cat(t.kat), d = new Date(t.tarih + "T12:00");
   const icEl = t.thumb
     ? `<div class="ic" style="background-image:url(${t.thumb})"></div>`
-    : `<div class="ic" style="background:${isG ? "var(--yesil-acik)" : c.renk + "1f"};color:var(--yesil)">${isG ? ic("cuzdan") : c.ic}</div>`;
+    : `<div class="ic" style="background:${isG ? "var(--mavi-acik)" : c.renk + "1f"};color:var(--mavi)">${isG ? ic("cuzdan") : c.ic}</div>`;
   return `<div class="tx" data-id="${t.id}">${icEl}
     <div class="mid"><b>${esc(t.baslik)}</b><small>${d.getDate()} ${AYLAR[d.getMonth()]} · ${isG ? "Gelir" : c.ad}${t.fis ? '<span class="badge">FİŞ</span>' : ""}</small></div>
     <div class="amt num ${isG ? "in" : ""}">${isG ? "+" : "−"}${tl(t.tutar)}</div></div>`;
