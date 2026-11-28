@@ -221,3 +221,56 @@ button{font-family:inherit;color:inherit}
 .toast button{border:0;background:var(--mavi);color:#fff;font-weight:700;cursor:pointer;padding:6px 12px;border-radius:99px;font-size:13px}
 
 @media (prefers-reduced-transparency:reduce){:root{--bulanik:none;--cam:rgba(255,255,255,.94);--cam-koyu:#fff}}
+
+/* ============================================================
+   Yerleşim A — banka tarzı
+   ============================================================ */
+.bas{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 4px 6px}
+.selam{font-size:13px;color:var(--soluk);font-weight:500}
+.isim{font-size:22px;font-weight:750;letter-spacing:-.4px;line-height:1.15}
+.bas .month{background:var(--cam-koyu);box-shadow:var(--cam-golge);border:1px solid var(--cam-kenar)}
+
+.bakiye{text-align:center;padding:22px 0 20px}
+.bakiye small{font-size:13.5px;color:var(--soluk);font-weight:500}
+.bakiye .big{font-size:48px;font-weight:800;letter-spacing:-1.8px;line-height:1.1;margin:4px 0 8px}
+.bakiye .big.eksi{color:var(--kirmizi)}
+.akis{display:inline-flex;align-items:center;gap:8px;font-size:14px}
+.akis span{display:inline-flex;align-items:center;gap:3px}
+.akis .ik{width:15px;height:15px}
+.akis .gel{color:var(--gelir)}
+.akis .gid{color:var(--kirmizi)}
+.akis .nokta{color:var(--soluk)}
+.bakiye .comp{margin-top:10px;font-size:12.5px;color:var(--soluk)}
+.bakiye .comp b{font-weight:700;padding:2px 8px;border-radius:99px;background:rgba(20,40,80,.06);color:var(--yazi)}
+.bakiye .comp b.up{background:var(--kirmizi-acik);color:var(--kirmizi)}
+.bakiye .comp b.down{background:rgba(26,127,90,.1);color:var(--gelir)}
+
+.hizli{display:flex;justify-content:space-around;margin:0 0 22px}
+.qa{background:none;border:0;display:flex;flex-direction:column;align-items:center;gap:7px;font-size:12.5px;font-weight:650;cursor:pointer;color:var(--yazi);min-width:70px}
+.qa span{width:58px;height:58px;border-radius:19px;display:grid;place-items:center;color:var(--mavi);
+  background:var(--cam-koyu);border:1px solid var(--cam-kenar);box-shadow:var(--cam-golge);transition:transform .12s}
+.qa span .ik{width:24px;height:24px}
+.qa:active span{transform:scale(.93)}
+.qa.ana span{color:#fff;background:linear-gradient(160deg,#3a82e6,#1f5fb8);border-color:transparent;box-shadow:0 1px 0 rgba(255,255,255,.35) inset,0 10px 22px -8px rgba(31,95,184,.7)}
+
+.baslik{display:flex;justify-content:space-between;align-items:center;font-size:16px;font-weight:700;margin:4px 4px 10px;letter-spacing:-.2px}
+.sayfa{font-size:26px;font-weight:750;letter-spacing:-.6px;margin:6px 4px 14px}
+.kart.liste{padding:4px 16px}
+.kart.liste .bos{padding:22px 4px}
+.kart.liste .day{padding-top:14px}
+
+/* kategori ikon kutusu */
+.cic{display:grid;place-items:center;flex:none}
+.cic .ik{width:21px;height:21px}
+.tx .ic .ik{width:21px;height:21px}
+.dot .ik{width:16px;height:16px}
+.chip .ik{width:15px;height:15px;vertical-align:-2px;margin-right:4px}
+.chip{display:inline-flex;align-items:center}
+
+/* son 6 ay */
+.aylar{display:flex;align-items:flex-end;justify-content:space-between;gap:8px;height:150px;padding-top:6px}
+.ay{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;height:100%;justify-content:flex-end;font-size:11.5px;color:var(--soluk);font-weight:600}
+.ay i{display:block;width:100%;max-width:34px;border-radius:10px 10px 6px 6px;background:rgba(31,95,184,.18);transition:height .6s cubic-bezier(.2,.9,.3,1)}
+.ay.on i{background:linear-gradient(180deg,#3a82e6,#1f5fb8)}
+.ay.on{color:var(--mavi)}
+.ay em{font-style:normal;font-size:10.5px;color:var(--yazi);font-weight:650}

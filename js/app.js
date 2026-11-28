@@ -18,6 +18,12 @@ let Y = now.getFullYear(), M = now.getMonth();
 let view = "ozet", filterCat = "hepsi", query = "";
 
 // ---------- ÇİZİM ----------
+const catIcon = (k, size = 44, r = 14) => {
+  const c = cat(k);
+  return `<div class="ic cic" style="width:${size}px;height:${size}px;border-radius:${r}px;background:${c.renk}1c;color:${c.renk}">${ic(c.ikon)}</div>`;
+};
+const incomeIcon = () => `<div class="ic cic" style="background:rgba(26,127,90,.1);color:var(--gelir)">${ic("cuzdan")}</div>`;
+
 function sums(list) {
   const gelir = list.filter(t => t.tip === "gelir").reduce((s, t) => s + t.tutar, 0);
   const gider = list.filter(t => t.tip === "gider").reduce((s, t) => s + t.tutar, 0);
@@ -26,12 +32,29 @@ function sums(list) {
   return { gelir, gider, byCat };
 }
 
+function greeting() {
+  const h = new Date().getHours();
+  return h < 6 ? "İyi geceler" : h < 12 ? "Günaydın" : h < 18 ? "Merhaba" : "İyi akşamlar";
+}
+
+function relDay(tarih) {
+  const t = today();
+  const y = new Date(); y.setDate(y.getDate() - 1);
+  const ys = `${y.getFullYear()}-${String(y.getMonth()+1).padStart(2,"0")}-${String(y.getDate()).padStart(2,"0")}`;
+  if (tarih === t) return "Bugün";
+  if (tarih === ys) return "Dün";
+  const d = new Date(tarih + "T12:00");
+  return `${d.getDate()} ${AYLAR[d.getMonth()].slice(0, 3)}`;
+}
+
 function render() {
   $("#mLabel").textContent = `${AYLAR[M]} ${Y}`;
+  $("#selam").textContent = greeting();
+  $("#isim").textContent = store.name || "Fişçi";
   const list = store.month(Y, M);
   const { gelir, gider, byCat } = sums(list);
 
-  // hero
+  // bakiye
   $("#gelir").textContent = tl(gelir);
   $("#gider").textContent = tl(gider);
   const k = $("#kalan");
@@ -40,7 +63,7 @@ function render() {
   const pY = M === 0 ? Y - 1 : Y, pM = M === 0 ? 11 : M - 1;
   const prev = sums(store.month(pY, pM)).gider;
   $("#comp").innerHTML = prev && gider
-    ? `${AYLAR[pM]} ayına göre gider <b>${gider > prev ? "▲" : "▼"} %${Math.abs(Math.round((gider - prev) / prev * 100))}</b>`
+    ? `${AYLAR[pM]} ayına göre gider <b class="${gider > prev ? "up" : "down"}">${gider > prev ? "+" : "−"}%${Math.abs(Math.round((gider - prev) / prev * 100))}</b>`
     : "";
 
   // bütçe uyarıları
@@ -52,13 +75,24 @@ function render() {
   }
   $("#alerts").innerHTML = alerts.join("");
 
-  // donut + kategoriler
+  // son hareketler
+  $("#recent").innerHTML = list.length ? list.slice(0, 6).map(t => txRow(t, true)).join("")
+    : store.all.length ? `<div class="bos">Bu ayda kayıt yok</div>`
+    : `<div class="bos"><div class="bos-ik">${ic("fis")}</div><b>Henüz hiç kayıt yok</b>İlk fişini tarat ya da önce örnek kayıtlarla dene.<br><button class="btn ikincil kucuk" id="demoData">${ic("yildiz")}Örnek kayıtlarla dene</button></div>`;
+  const dd = $("#demoData"); if (dd) dd.onclick = loadDemo;
+
+  renderReport(byCat, gider);
+  renderList(list);
+  renderBudgets(byCat);
+}
+
+function renderReport(byCat, gider) {
   const entries = Object.entries(byCat).sort((a, b) => b[1] - a[1]);
   $("#donutTotal").textContent = tl(gider);
   $("#catTotal").textContent = entries.length ? `${entries.length} kategori` : "";
   const C = 2 * Math.PI * 48;
   let off = 0;
-  $("#donut").innerHTML = `<circle cx="60" cy="60" r="48" fill="none" stroke="rgba(20,60,38,.07)" stroke-width="14"/>` +
+  $("#donut").innerHTML = `<circle cx="60" cy="60" r="48" fill="none" stroke="rgba(20,40,80,.07)" stroke-width="14"/>` +
     entries.map(([kk, v]) => {
       const len = gider ? v / gider * C : 0;
       const gap = entries.length > 1 ? Math.min(2, len) : 0;
@@ -69,36 +103,36 @@ function render() {
     const c = cat(kk), lim = store.budgets[kk];
     const w = lim ? Math.min(100, v / lim * 100) : v / entries[0][1] * 100;
     const color = lim && v > lim ? "var(--kirmizi)" : c.renk;
-    return `<div class="cat"><div class="top2"><span><span class="dot" style="background:${c.renk}1f">${c.ic}</span>${c.ad}</span><span><b class="num">${tl(v)}</b> <small>${lim ? "/ " + tl(lim) : "%" + Math.round(v / gider * 100)}</small></span></div>
+    return `<div class="cat"><div class="top2"><span><span class="dot" style="background:${c.renk}1c;color:${c.renk}">${ic(c.ikon)}</span>${c.ad}</span><span><b class="num">${tl(v)}</b> <small>${lim ? "/ " + tl(lim) : "%" + Math.round(v / gider * 100)}</small></span></div>
       <div class="bar"><i style="width:${w}%;background:${color}"></i></div></div>`;
-  }).join("") : `<div class="bos"><div class="bos-ik">${ic("fis")}</div><b>Bu ay henüz harcama yok</b>Alttaki kamera butonuyla ilk fişini tarat.</div>`;
+  }).join("") : `<div class="bos"><div class="bos-ik">${ic("grafik")}</div><b>Bu ay henüz harcama yok</b>Harcama ekledikçe burada dağılımı görürsün.</div>`;
   $(".donut-wrap").hidden = !entries.length;
 
-  // son hareketler
-  $("#recent").innerHTML = list.length ? list.slice(0, 5).map(txRow).join("")
-    : store.all.length ? `<div class="bos">Bu ayda kayıt yok</div>`
-    : `<div class="bos"><b>Henüz hiç kayıt yok</b>İstersen önce örnek kayıtlarla dene — hepsini sonra silebilirsin.<br><button class="btn ikincil kucuk" id="demoData">${ic("yildiz")}Örnek kayıtlarla dene</button></div>`;
-  const dd = $("#demoData"); if (dd) dd.onclick = loadDemo;
-
-  // hareketler sayfası
-  renderList(list);
-  renderBudgets(byCat);
+  // son 6 ay
+  const months = [];
+  for (let i = 5; i >= 0; i--) {
+    let mm = M - i, yy = Y; while (mm < 0) { mm += 12; yy--; }
+    months.push({ y: yy, m: mm, v: sums(store.month(yy, mm)).gider });
+  }
+  const max = Math.max(1, ...months.map(x => x.v));
+  $("#aylar").innerHTML = months.map((x, i) => `<div class="ay ${i === 5 ? "on" : ""}">
+    <em>${x.v ? (x.v >= 1000 ? (x.v / 1000).toLocaleString("tr-TR", { maximumFractionDigits: 1 }) + "B" : Math.round(x.v)) : ""}</em>
+    <i style="height:${Math.max(4, x.v / max * 100)}%"></i>${AYLAR[x.m].slice(0, 3)}</div>`).join("");
 }
 
-function txRow(t) {
+function txRow(t, rel) {
   const isG = t.tip === "gelir", c = cat(t.kat), d = new Date(t.tarih + "T12:00");
-  const icEl = t.thumb
-    ? `<div class="ic" style="background-image:url(${t.thumb})"></div>`
-    : `<div class="ic" style="background:${isG ? "var(--mavi-acik)" : c.renk + "1f"};color:var(--mavi)">${isG ? ic("cuzdan") : c.ic}</div>`;
+  const icEl = t.thumb ? `<div class="ic" style="background-image:url(${t.thumb})"></div>` : isG ? incomeIcon() : catIcon(t.kat);
+  const when = rel ? relDay(t.tarih) : `${d.getDate()} ${AYLAR[d.getMonth()]}`;
   return `<div class="tx" data-id="${t.id}">${icEl}
-    <div class="mid"><b>${esc(t.baslik)}</b><small>${d.getDate()} ${AYLAR[d.getMonth()]} · ${isG ? "Gelir" : c.ad}${t.fis ? '<span class="badge">FİŞ</span>' : ""}</small></div>
+    <div class="mid"><b>${esc(t.baslik)}</b><small>${when} · ${isG ? "Gelir" : c.ad}${t.fis ? '<span class="badge">FİŞ</span>' : ""}</small></div>
     <div class="amt num ${isG ? "in" : ""}">${isG ? "+" : "−"}${tl(t.tutar)}</div></div>`;
 }
 
 function renderList(list) {
   const kats = ["hepsi", "gelir", ...Object.keys(CATEGORIES).filter(k => list.some(t => t.kat === k))];
   $("#filter").innerHTML = kats.map(k => {
-    const label = k === "hepsi" ? "Hepsi" : k === "gelir" ? "Gelir" : `${cat(k).ic} ${cat(k).ad}`;
+    const label = k === "hepsi" ? "Hepsi" : k === "gelir" ? `${ic("cuzdan")}Gelir` : `${ic(cat(k).ikon)}${cat(k).ad}`;
     return `<button class="chip ${filterCat === k ? "on" : ""}" data-f="${k}">${label}</button>`;
   }).join("");
   const q = query.toLocaleLowerCase("tr-TR");
@@ -120,19 +154,21 @@ function renderList(list) {
 
 function renderBudgets(byCat) {
   $("#budgets").innerHTML = Object.entries(CATEGORIES).map(([k, c]) => `
-    <div class="bud"><div class="l"><span class="dot" style="background:${c.renk}1f">${c.ic}</span><div>${c.ad}<small>Bu ay: ${tl(byCat[k] || 0)}</small></div></div>
+    <div class="bud"><div class="l"><span class="dot" style="background:${c.renk}1c;color:${c.renk}">${ic(c.ikon)}</span><div>${c.ad}<small>Bu ay: ${tl(byCat[k] || 0)}</small></div></div>
     <input type="number" inputmode="numeric" min="0" step="100" placeholder="Limit yok" data-b="${k}" value="${store.budgets[k] || ""}"></div>`).join("");
 }
 
 // ---------- GEZİNME ----------
-function go(v) {
+function go(v, scrollId) {
   view = v;
   document.querySelectorAll(".view").forEach(s => s.hidden = s.id !== "v-" + v);
   document.querySelectorAll(".tab[data-go]").forEach(b => b.classList.toggle("on", b.dataset.go === v));
-  window.scrollTo({ top: 0 });
+  if (v === "ayar") $("#nameIn").value = store.name;
+  if (scrollId) setTimeout(() => document.getElementById(scrollId)?.scrollIntoView({ behavior: "smooth", block: "start" }), 50);
+  else window.scrollTo({ top: 0 });
 }
 document.addEventListener("click", e => {
-  const g = e.target.closest("[data-go]"); if (g) go(g.dataset.go);
+  const g = e.target.closest("[data-go]"); if (g) go(g.dataset.go, g.dataset.scroll);
   const tx = e.target.closest(".tx"); if (tx) editTx(tx.dataset.id);
   const f = e.target.closest("[data-f]"); if (f) { filterCat = f.dataset.f; render(); }
 });
@@ -143,6 +179,7 @@ $("#budgets").addEventListener("change", e => {
   const k = e.target.dataset.b; if (!k) return;
   store.setBudget(k, parseFloat(e.target.value) || 0); render(); toast("Bütçe kaydedildi");
 });
+$("#nameIn").addEventListener("change", e => { store.setName(e.target.value); render(); toast("Kaydedildi"); });
 
 // ---------- SHEET / TOAST ----------
 const head = (icon, title, sub, red) => `<div class="sheet-bas"><div class="sheet-logo ${red ? "kirmizi" : ""}">${ic(icon)}</div><div><h2>${title}</h2>${sub ? `<p class="sub">${sub}</p>` : ""}</div></div>`;
@@ -182,7 +219,7 @@ function formSheet(o, { title, sub, editId, icon } = {}) {
     <div class="field"><label>Tarih</label><input id="fD" type="date" value="${o.tarih || today()}"></div>
     <div id="catWrap" ${tip === "gelir" ? "hidden" : ""}>
       <span class="lbl">Kategori</span>
-      <div class="chips">${Object.entries(CATEGORIES).map(([k, c]) => `<button class="chip ${k === kat ? "on" : ""}" data-k="${k}">${c.ic} ${c.ad}</button>`).join("")}</div>
+      <div class="chips">${Object.entries(CATEGORIES).map(([k, c]) => `<button class="chip ${k === kat ? "on" : ""}" data-k="${k}">${ic(c.ikon)}${c.ad}</button>`).join("")}</div>
     </div>
     ${o.kalemler?.length ? `<details class="items"><summary>${ic("fis")}Fişteki ürünler (${o.kalemler.length})</summary>${o.kalemler.map(i => `<div class="it"><span>${esc(i.ad)}</span><span>${tl(i.fiyat)}</span></div>`).join("")}</details>` : ""}
     ${o.ham ? `<details class="items"><summary>${ic("ara")}Okunan ham metin</summary><div class="raw">${esc(o.ham)}</div></details>` : ""}
@@ -217,7 +254,7 @@ function formSheet(o, { title, sub, editId, icon } = {}) {
     else store.add({ ...rec, fis: !!o.fis, thumb: o.thumb || null, kalemler: o.kalemler || [] });
     const d = new Date(rec.tarih + "T12:00"); Y = d.getFullYear(); M = d.getMonth();
     closeSheet(); render();
-    toast(editId ? "Güncellendi" : tip === "gelir" ? `Gelir eklendi · ${tl(rec.tutar)}` : `${cat(kat).ic} ${tl(rec.tutar)} eklendi`);
+    toast(editId ? "Güncellendi" : tip === "gelir" ? `Gelir eklendi · ${tl(rec.tutar)}` : `${cat(kat).ad} · ${tl(rec.tutar)} eklendi`);
   };
   if (!o.tutar) setTimeout(() => $("#fT")?.focus(), 300);
 }
@@ -226,9 +263,11 @@ function editTx(id) {
   const t = store.all.find(x => x.id === id); if (!t) return;
   formSheet(t, { title: "Kaydı düzenle", editId: id });
 }
-$("#addBtn").onclick = () => formSheet({}, { title: "Elle ekle", sub: "Fişi olmayan harcama ya da maaş gibi gelirler" });
+const openAdd = () => formSheet({}, { title: "Elle ekle", sub: "Fişi olmayan harcama ya da maaş gibi gelirler" });
 
 // ---------- FİŞ TARAMA ----------
+$("#qaAdd").onclick = openAdd;
+$("#qaScan").onclick = () => $("#scanBtn").click();
 $("#scanBtn").onclick = () => {
   openSheet(`${head("kamera", "Fiş tara", "Fotoğrafı çek; tutar, tarih, mağaza ve kategori kendiliğinden dolsun.")}
     <ol class="steps"><li><span>1</span>Fişi düz bir zemine koy</li><li><span>2</span>Işık iyi olsun, gölge düşmesin</li><li><span>3</span>Fişin tamamı kadrajda olsun</li></ol>

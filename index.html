@@ -17,10 +17,10 @@
 </head>
 <body>
 <div class="wrap">
-  <header class="ust">
-    <div class="marka">
-      <div class="marka-ikon"><i data-ic="fis"></i></div>
-      <div><div class="marka-ad">Fişçi</div><div class="marka-alt">Harcama takibi</div></div>
+  <header class="bas">
+    <div>
+      <div class="selam" id="selam">Merhaba</div>
+      <div class="isim" id="isim">Hüseyin Abi</div>
     </div>
     <div class="month" role="group" aria-label="Ay seçimi">
       <button id="prevM" aria-label="Önceki ay"><i data-ic="sol"></i></button>
@@ -29,48 +29,68 @@
     </div>
   </header>
 
-  <!-- ÖZET -->
-  <section class="view" id="v-ozet">
-    <div class="hero">
+  <!-- ANA -->
+  <section class="view" id="v-ana">
+    <div class="bakiye">
       <small>Bu ay kalan</small>
       <div class="big" id="kalan">₺0</div>
-      <div class="row">
-        <div class="pill"><small><i data-ic="asagi"></i>Gelir</small><b id="gelir">₺0</b></div>
-        <div class="pill"><small><i data-ic="yukari"></i>Gider</small><b id="gider">₺0</b></div>
+      <div class="akis">
+        <span class="gel"><i data-ic="asagi"></i><b id="gelir">₺0</b></span>
+        <span class="nokta">·</span>
+        <span class="gid"><i data-ic="yukari"></i><b id="gider">₺0</b></span>
       </div>
       <div class="comp" id="comp"></div>
     </div>
 
+    <div class="hizli">
+      <button class="qa ana" id="qaScan"><span><i data-ic="kamera"></i></span>Fiş tara</button>
+      <button class="qa" id="qaAdd"><span><i data-ic="arti"></i></span>Ekle</button>
+      <button class="qa" data-go="ayar" data-scroll="budgetsCard"><span><i data-ic="hedef"></i></span>Bütçe</button>
+      <button class="qa" data-go="rapor"><span><i data-ic="grafik"></i></span>Rapor</button>
+    </div>
+
     <div id="alerts"></div>
 
+    <div class="baslik">Son hareketler <button class="link" data-go="hareket">Tümü <i data-ic="sag"></i></button></div>
+    <div class="kart liste" id="recent"></div>
+  </section>
+
+  <!-- HAREKETLER -->
+  <section class="view" id="v-hareket" hidden>
+    <h1 class="sayfa">Hareketler</h1>
+    <div class="search">
+      <i data-ic="ara"></i>
+      <input id="q" type="search" placeholder="Ara: Migros, yemek…" autocomplete="off">
+    </div>
+    <div class="chips" id="filter"></div>
+    <div class="kart liste" id="txs"></div>
+  </section>
+
+  <!-- RAPOR -->
+  <section class="view" id="v-rapor" hidden>
+    <h1 class="sayfa">Rapor</h1>
     <div class="kart">
-      <h3>Kategoriler <small id="catTotal"></small></h3>
+      <h3>Nereye gitti? <small id="catTotal"></small></h3>
       <div class="donut-wrap">
         <svg id="donut" viewBox="0 0 120 120" aria-hidden="true"></svg>
         <div class="donut-center"><small>Gider</small><b id="donutTotal">₺0</b></div>
       </div>
       <div id="cats"></div>
     </div>
-
     <div class="kart">
-      <h3>Son hareketler <button class="link" data-go="hareket">Tümü <i data-ic="sag"></i></button></h3>
-      <div id="recent"></div>
+      <h3>Son 6 ay <small>Gider</small></h3>
+      <div class="aylar" id="aylar"></div>
     </div>
   </section>
 
-  <!-- HAREKETLER -->
-  <section class="view" id="v-hareket" hidden>
-    <div class="search">
-      <i data-ic="ara"></i>
-      <input id="q" type="search" placeholder="Ara: Migros, yemek…" autocomplete="off">
-    </div>
-    <div class="chips" id="filter"></div>
-    <div class="kart"><div id="txs"></div></div>
-  </section>
-
-  <!-- BÜTÇE -->
-  <section class="view" id="v-butce" hidden>
+  <!-- AYARLAR -->
+  <section class="view" id="v-ayar" hidden>
+    <h1 class="sayfa">Ayarlar</h1>
     <div class="kart">
+      <h3>Profil</h3>
+      <div class="field"><label for="nameIn">Sana nasıl hitap edeyim?</label><input id="nameIn" placeholder="örn. Hüseyin Abi" autocomplete="off"></div>
+    </div>
+    <div class="kart" id="budgetsCard">
       <h3>Aylık bütçe limitleri <small>%80'de ve aşınca uyarır</small></h3>
       <div id="budgets"></div>
     </div>
@@ -94,11 +114,11 @@
 
 <nav class="tabbar">
   <div class="tabbar-in">
-    <button class="tab on" data-go="ozet"><i data-ic="ev"></i>Özet</button>
-    <button class="tab" data-go="hareket"><i data-ic="liste"></i>Hareketler</button>
+    <button class="tab on" data-go="ana"><i data-ic="ev"></i>Ana</button>
+    <button class="tab" data-go="hareket"><i data-ic="liste"></i>Hareket</button>
     <button class="scan-fab" id="scanBtn" aria-label="Fiş tara"><i data-ic="kamera"></i></button>
-    <button class="tab" data-go="butce"><i data-ic="hedef"></i>Bütçe</button>
-    <button class="tab" id="addBtn"><i data-ic="arti"></i>Ekle</button>
+    <button class="tab" data-go="rapor"><i data-ic="grafik"></i>Rapor</button>
+    <button class="tab" data-go="ayar"><i data-ic="ayar"></i>Ayar</button>
   </div>
 </nav>
 

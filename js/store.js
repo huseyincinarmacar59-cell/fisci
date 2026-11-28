@@ -23,6 +23,8 @@ const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 
 export const store = {
   get all() { return state.islemler; },
   get budgets() { return state.butceler; },
+  get name() { return state.ad ?? "Hüseyin Abi"; },
+  setName(v) { state.ad = String(v || "").trim().slice(0, 30); persist(); },
 
   add(tx) {
     const t = { id: uid(), eklenme: new Date().toISOString(), ...tx };
