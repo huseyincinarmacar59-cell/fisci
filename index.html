@@ -13,7 +13,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<link rel="stylesheet" href="style.css?v=6">
+<link rel="stylesheet" href="style.css?v=7">
 </head>
 <body>
 <div class="wrap">
@@ -42,14 +42,20 @@
       <div class="comp" id="comp"></div>
     </div>
 
+    <div class="gunluk" id="gunluk" hidden></div>
+
     <div class="hizli">
       <button class="qa ana" id="qaScan"><span><i data-ic="kamera"></i></span>Fiş tara</button>
       <button class="qa" id="qaAdd"><span><i data-ic="arti"></i></span>Ekle</button>
-      <button class="qa" data-go="ayar" data-scroll="budgetsCard"><span><i data-ic="hedef"></i></span>Bütçe</button>
-      <button class="qa" data-go="rapor"><span><i data-ic="grafik"></i></span>Rapor</button>
+      <button class="qa" data-go="fiyat"><span><i data-ic="etiket"></i></span>Fiyatlar</button>
+      <button class="qa" data-go="kasa"><span><i data-ic="kalkan"></i></span>Fiş kasası</button>
     </div>
 
     <div id="alerts"></div>
+
+    <div class="fiyat-kart" id="fiyatKart" hidden></div>
+
+    <div id="yaklasan" hidden></div>
 
     <div class="baslik">Son hareketler <button class="link" data-go="hareket">Tümü <i data-ic="sag"></i></button></div>
     <div class="kart liste" id="recent"></div>
@@ -70,6 +76,10 @@
   <section class="view" id="v-rapor" hidden>
     <h1 class="sayfa">Rapor</h1>
     <div class="kart">
+      <h3>Fişçi'nin tespitleri</h3>
+      <div id="insights"></div>
+    </div>
+    <div class="kart">
       <h3>Nereye gitti? <small id="catTotal"></small></h3>
       <div class="donut-wrap">
         <svg id="donut" viewBox="0 0 120 120" aria-hidden="true"></svg>
@@ -83,12 +93,53 @@
     </div>
   </section>
 
+  <!-- FİYATLAR -->
+  <section class="view" id="v-fiyat" hidden>
+    <h1 class="sayfa"><button class="geri" data-go="ana" aria-label="Geri"><i data-ic="sol"></i></button>Fiyatlar</h1>
+    <div class="enf" id="enfHero"></div>
+    <div class="kart">
+      <h3>Fiyatı değişenler <small>ilk alım → son alım</small></h3>
+      <div id="zamlar"></div>
+    </div>
+    <div class="kart" id="firsatCard" hidden>
+      <h3>Nereden alsam daha ucuz?</h3>
+      <div id="firsatlar"></div>
+    </div>
+    <div class="kart">
+      <h3>Aldığın ürünler <small id="urunSayi"></small></h3>
+      <div class="search ic-kart"><i data-ic="ara"></i><input id="pq" type="search" placeholder="Ürün ara: süt, peynir…" autocomplete="off"></div>
+      <div id="tumUrunler"></div>
+    </div>
+  </section>
+
+  <!-- FİŞ KASASI -->
+  <section class="view" id="v-kasa" hidden>
+    <h1 class="sayfa"><button class="geri" data-go="ana" aria-label="Geri"><i data-ic="sol"></i></button>Fiş kasası</h1>
+    <div class="kart">
+      <h3>Garantiler</h3>
+      <div id="garantiler"></div>
+    </div>
+    <div class="kart">
+      <h3>Tüm fişler <small id="kasaSayi"></small></h3>
+      <div class="fis-grid" id="fisGrid"></div>
+    </div>
+  </section>
+
   <!-- AYARLAR -->
   <section class="view" id="v-ayar" hidden>
     <h1 class="sayfa">Ayarlar</h1>
     <div class="kart">
       <h3>Profil</h3>
       <div class="field"><label for="nameIn">Sana nasıl hitap edeyim?</label><input id="nameIn" placeholder="örn. Hüseyin Abi" autocomplete="off"></div>
+    </div>
+    <div class="kart">
+      <h3>Aylık harcama hedefi</h3>
+      <p class="muted">"Bugün harcayabileceğin" tutarı buna göre hesaplanır. Boş bırakırsan bu ayki gelirinden sabit giderleri düşerek hesaplarım.</p>
+      <div class="field"><input id="hedefIn" inputmode="decimal" placeholder="örn. 25.000"></div>
+    </div>
+    <div class="kart" id="sabitCard">
+      <h3>Sabit ödemeler <button class="link" id="addSabit"><i data-ic="arti"></i> Ekle</button></h3>
+      <div id="sabitler"></div>
     </div>
     <div class="kart" id="budgetsCard">
       <h3>Aylık bütçe limitleri <small>%80'de ve aşınca uyarır</small></h3>
@@ -128,6 +179,6 @@
 <div class="sheet-bg" id="sheetBg"><div class="sheet" id="sheet" role="dialog" aria-modal="true"></div></div>
 <div class="toast" id="toast" role="status"></div>
 
-<script type="module" src="js/app.js?v=6"></script>
+<script type="module" src="js/app.js?v=7"></script>
 </body>
 </html>

@@ -1,7 +1,7 @@
 // Fişçi service worker — uygulama dosyalarını önbelleğe alır (çevrimdışı açılış)
-const CACHE = "fisci-v6";
-const V = "?v=6";
-const SHELL = ["./", "index.html", "style.css" + V, "js/app.js" + V, "js/parser.js" + V, "js/store.js" + V, "js/ocr.js" + V, "js/icons.js" + V,
+const CACHE = "fisci-v7";
+const V = "?v=7";
+const SHELL = ["./", "index.html", "style.css" + V, "js/app.js" + V, "js/parser.js" + V, "js/store.js" + V, "js/ocr.js" + V, "js/icons.js" + V, "js/insights.js" + V, "js/vault.js" + V,
   "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png", "icons/apple-touch-icon.png",
   "vendor/tesseract/tesseract.min.js", "vendor/tesseract/worker.min.js", "vendor/tesseract/worker-shim.js", "vendor/tesseract/tur-data.js"];
 
