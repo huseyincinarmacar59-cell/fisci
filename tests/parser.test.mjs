@@ -55,6 +55,8 @@ for (const [txt, exp] of tests) {
 const m = parseReceipt(migros);
 assert.equal(m.kalemler.length, 4, "migros ürün sayısı " + JSON.stringify(m.kalemler));
 assert.equal(parseAmount("1.234,56"), 1234.56);
+// adres/ürün adındaki "LT" harfleri akaryakıt sanılmasın
+assert.equal(parseReceipt(`ALTINOVA SARKUTERI\nMALTEPE MAH. ULTRA SOK.\n05.11.2026\nSUCUK *189,90\nTOPLAM *189,90`).kategori, "market");
 assert.equal(parseAmount("*45,9O"), 45.9);
 console.log(`✅ ${ok} fiş testi + yardımcılar geçti`);
 console.log(JSON.stringify(m, null, 1));
