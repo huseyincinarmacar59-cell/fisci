@@ -18,7 +18,13 @@ const pad = n => String(n).padStart(2, "0");
 const ds = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 const today = () => ds(new Date());
 const cat = k => CATEGORIES[k] || CATEGORIES.diger;
-const parseTL = raw => { raw = String(raw || "").trim().replace(/\s|₺/g, ""); return parseFloat(/,\d{1,2}$/.test(raw) ? raw.replace(/\./g, "").replace(",", ".") : raw.replace(/,/g, "")); };
+// "25.000" → 25000, "1.234,56" → 1234.56, "45,5" → 45.5, "12.5" → 12.5
+const parseTL = raw => {
+  raw = String(raw || "").trim().replace(/\s|₺|TL/gi, "");
+  if (raw.includes(",")) return parseFloat(raw.replace(/\./g, "").replace(",", "."));
+  if (/^\d{1,3}(\.\d{3})+$/.test(raw)) return parseFloat(raw.replace(/\./g, ""));
+  return parseFloat(raw);
+};
 
 const now = new Date();
 let Y = now.getFullYear(), M = now.getMonth();
